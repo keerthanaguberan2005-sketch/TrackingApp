@@ -1,0 +1,28 @@
+Oracle connection test report
+============================
+Date: 2026-06-11
+Environment: Windows / Python 3.14.3
+Detected Python Oracle driver: oracledb 4.0.1
+Detected cx_Oracle: not installed
+
+Current findings:
+1. A local Oracle listener is reachable on 127.0.0.1:1521, but the DSN alias XEPDB1 is not registered there.
+2. The local TNS config points to service alias 'kiki' on host DESKTOP-26QDMP0 port 1524.
+3. The current python-oracledb driver in thin mode fails against the local Oracle server version (DPY-3010).
+4. The installed Oracle client libraries in D:\oracle\product\10.2.0\db_15\BIN are not compatible with the 64-bit python-oracledb client (DPI-1047).
+
+Required fix:
+- Install a 64-bit Oracle Instant Client (19c/21c/23ai) and configure ORACLE_HOME/LD_LIBRARY_PATH appropriately.
+- Use the actual service name from TNS (for example DESKTOP-26QDMP0:1524/kiki) or set ORACLE_DSN to the correct alias.
+- Use the thick mode initialization in Python: oracledb.init_oracle_client(lib_dir=...)
+
+Commands to fix on this machine:
+1. pip install --upgrade oracledb
+2. set ORACLE_HOME=D:\oracle\instantclient_21_6
+3. set PATH=%ORACLE_HOME%;%PATH%
+4. set USE_ORACLE_DB=true
+5. set ORACLE_DSN=DESKTOP-26QDMP0:1524/kiki
+6. set ORACLE_USER=system
+7. set ORACLE_PASSWORD=oracle
+8. python manage.py migrate
+9. python manage.py shell -c "import oracledb; oracledb.init_oracle_client(lib_dir=r'D:\oracle\instantclient_21_6'); print('ok')"
